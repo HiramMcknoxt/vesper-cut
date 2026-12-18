@@ -1,0 +1,190 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black">
+<meta name="theme-color" content="#000000">
+<title>VESPER SLATE</title>
+<style>
+  * { margin:0; padding:0; box-sizing:border-box; -webkit-tap-highlight-color:transparent; }
+  html, body { height:100%; background:#000; color:#eee;
+    font-family:-apple-system, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+    touch-action:manipulation; user-select:none; -webkit-user-select:none;
+    overflow:hidden; }
+  #app { height:100%; display:flex; flex-direction:column; }
+  header { padding:14px 18px 4px; display:flex; justify-content:space-between;
+    align-items:baseline; }
+  header .brand { font-size:15px; letter-spacing:3px; color:#9a8f6a; }
+  header .take { font-size:15px; color:#ccc; }
+  header .take b { font-size:22px; color:#fff; }
+  #stage { flex:1; display:flex; flex-direction:column; align-items:center;
+    justify-content:center; gap:18px; padding:10px; text-align:center; }
+  #big { font-size:34vw; font-weight:800; line-height:1; color:#fff;
+    min-height:1em; }
+  #status { font-size:20px; color:#bbb; min-height:1.4em; padding:0 12px; }
+  #timer { font-size:64px; font-weight:700; color:#fff; display:none;
+    font-variant-numeric:tabular-nums; }
+  .btns { padding:0 16px calc(18px + env(safe-area-inset-bottom)); display:flex;
+    flex-direction:column; gap:12px; }
+  button { border:0; border-radius:16px; color:#fff; font-weight:700;
+    cursor:pointer; width:100%; }
+  #slateBtn { background:#b3001b; font-size:30px; padding:26px 10px;
+    letter-spacing:1px; }
+  #slateBtn:active { background:#e00022; }
+  #endBtn { background:#1c2f57; font-size:20px; padding:18px 10px; }
+  #endBtn:active { background:#2a4680; }
+  .row { display:flex; gap:12px; }
+  .row button { background:#222; font-size:16px; padding:12px 6px; color:#bbb; }
+  #flash { position:fixed; inset:0; background:#fff; display:none; z-index:50; }
+</style>
+</head>
+<body>
+<div id="flash"></div>
+<div id="app">
+  <header>
+    <div class="brand">VESPER SLATE</div>
+    <div class="take">TAKE <b id="takeNum">1</b></div>
+  </header>
+  <div id="stage">
+    <div id="big"></div>
+    <div id="timer">00:00</div>
+    <div id="status">Start the witness and drone recordings, hold this
+      screen where both cameras can see it, then tap SLATE.</div>
+  </div>
+  <div class="btns">
+    <button id="slateBtn">● SLATE</button>
+    <button id="endBtn">END MARKER (tail slate)</button>
+    <div class="row">
+      <button id="minusTake">− take</button>
+      <button id="plusTake">+ take</button>
+      <button id="resetBtn">reset timer</button>
+    </div>
+  </div>
+</div>
+<script>
+"use strict";
+var take = 1, busy = false, timerInt = null, t0 = 0;
+var $ = function (id) { return document.getElementById(id); };
+var actx = null, wakeLock = null;
+
+function audio() {
+  if (!actx) {
+    var AC = window.AudioContext || window.webkitAudioContext;
+    if (AC) actx = new AC();
+  }
+  if (actx && actx.state === "suspended") actx.resume();
+  return actx;
+}
+function tone(freq, durMs, when, type, gainVal) {
+  var ac = audio(); if (!ac) return;
+  var t = (when !== undefined) ? when : ac.currentTime;
+  var osc = ac.createOscillator(), g = ac.createGain();
+  osc.type = type || "square"; osc.frequency.value = freq;
+  g.gain.setValueAtTime(0.0001, t);
+  g.gain.exponentialRampToValueAtTime(gainVal || 0.9, t + 0.005);
+  g.gain.setValueAtTime(gainVal || 0.9, t + durMs / 1000 - 0.01);
+  g.gain.exponentialRampToValueAtTime(0.0001, t + durMs / 1000);
+  osc.connect(g); g.connect(ac.destination);
+  osc.start(t); osc.stop(t + durMs / 1000 + 0.05);
+}
+/* The slate beep: 2 kHz, ~120 ms, loud, with a sine layer under the square
+   so it stands up in any room recording. */
+function slateBeep(when) {
+  tone(2000, 120, when, "square", 0.85);
+  tone(2000, 120, when, "sine", 0.9);
+}
+function tick() { tone(1200, 45, undefined, "sine", 0.35); }
+
+function setFlash(color) {
+  var f = $("flash");
+  if (color) { f.style.background = color; f.style.display = "block"; }
+  else { f.style.display = "none"; }
+}
+/* White 120 ms, then red 120 ms — spans several frames at 30 fps. The beep
+   is scheduled on the audio clock for the same instant the flash paints. */
+function fireFlash(double) {
+  var ac = audio();
+  var startAt = ac ? ac.currentTime + 0.03 : 0;
+  requestAnimationFrame(function () {
+    if (ac) slateBeep(startAt);
+    setFlash("#ffffff");
+    setTimeout(function () {
+      setFlash("#ff0000");
+      setTimeout(function () {
+        setFlash(null);
+        if (double) {
+          setTimeout(function () {
+            var ac2 = audio();
+            if (ac2) slateBeep(ac2.currentTime + 0.02);
+            setFlash("#ffffff");
+            setTimeout(function () {
+              setFlash("#ff0000");
+              setTimeout(function () { setFlash(null); }, 120);
+            }, 120);
+          }, 180);
+        }
+      }, 120);
+    }, 120);
+  });
+}
+function fmt(s) {
+  var m = Math.floor(s / 60), r = Math.floor(s % 60);
+  return (m < 10 ? "0" : "") + m + ":" + (r < 10 ? "0" : "") + r;
+}
+function startTimer() {
+  stopTimer();
+  t0 = Date.now();
+  $("timer").style.display = "block";
+  timerInt = setInterval(function () {
+    $("timer").textContent = fmt((Date.now() - t0) / 1000);
+  }, 250);
+  $("timer").textContent = "00:00";
+}
+function stopTimer() { if (timerInt) { clearInterval(timerInt); timerInt = null; } }
+
+function countdown(done) {
+  var n = 3;
+  $("timer").style.display = "none";
+  $("status").textContent = "";
+  (function step() {
+    if (n === 0) { $("big").textContent = ""; done(); return; }
+    $("big").textContent = n; tick(); n--;
+    setTimeout(step, 800);
+  })();
+}
+function slate(double) {
+  if (busy) return; busy = true;
+  audio();
+  if (navigator.wakeLock && !wakeLock) {
+    navigator.wakeLock.request("screen").then(function (wl) {
+      wakeLock = wl;
+    }).catch(function () {});
+  }
+  countdown(function () {
+    fireFlash(double);
+    if (!double) {
+      startTimer();
+      $("status").textContent = "Take " + take + " — slate fired. " +
+        "Timer running; tap END MARKER when the take wraps.";
+      take++; $("takeNum").textContent = take;
+    } else {
+      $("status").textContent = "End marker fired for take " + (take - 1) + ".";
+    }
+    busy = false;
+  });
+}
+$("slateBtn").addEventListener("click", function () { slate(false); });
+$("endBtn").addEventListener("click", function () { slate(true); });
+$("plusTake").addEventListener("click", function () {
+  take++; $("takeNum").textContent = take; });
+$("minusTake").addEventListener("click", function () {
+  if (take > 1) take--; $("takeNum").textContent = take; });
+$("resetBtn").addEventListener("click", function () {
+  stopTimer(); $("timer").style.display = "none"; $("big").textContent = "";
+  $("status").textContent = "Ready."; });
+</script>
+</body>
+</html>

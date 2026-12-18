@@ -1,0 +1,345 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Vesper Cut Studio</title>
+<style>
+  * { box-sizing:border-box; }
+  body { margin:0; background:#101216; color:#e8e8e8;
+    font-family:"Segoe UI", system-ui, sans-serif; }
+  header { padding:14px 20px 6px; display:flex; gap:14px; align-items:baseline;
+    flex-wrap:wrap; }
+  header h1 { font-size:22px; margin:0; letter-spacing:1px; }
+  header span { color:#9a8f6a; font-size:13px; letter-spacing:2px; }
+  header .hint { color:#888; font-size:13px; letter-spacing:0; }
+  main { display:grid; grid-template-columns:340px 1fr; gap:14px;
+    padding:10px 20px 24px; }
+  section { background:#181b20; border:1px solid #262b33; border-radius:10px;
+    padding:12px 14px; margin-bottom:14px; }
+  h2 { font-size:13px; letter-spacing:2px; color:#9a8f6a; margin:2px 0 10px; }
+  button { background:#2a2f38; color:#eee; border:1px solid #3a4150;
+    border-radius:8px; padding:7px 12px; cursor:pointer; font-size:14px; }
+  button:hover { background:#343b47; }
+  button.primary { background:#b3001b; border-color:#b3001b; font-weight:700; }
+  button.primary:hover { background:#d00020; }
+  button.big { font-size:17px; padding:12px 20px; }
+  input[type=text], input[type=number] { background:#0c0e11; color:#eee;
+    border:1px solid #3a4150; border-radius:8px; padding:7px 9px;
+    font-size:14px; }
+  .browse-list { max-height:300px; overflow:auto; border:1px solid #262b33;
+    border-radius:8px; }
+  .browse-list div { padding:6px 10px; cursor:pointer; white-space:nowrap;
+    overflow:hidden; text-overflow:ellipsis; font-size:13px; }
+  .browse-list div:hover { background:#232833; }
+  .browse-list .dir { color:#8ec5ff; }
+  .lane { min-height:38px; }
+  .item { display:flex; gap:8px; align-items:center; background:#0c0e11;
+    border:1px solid #262b33; border-radius:8px; padding:6px 9px;
+    margin-bottom:6px; font-size:13px; }
+  .item .nm { flex:1; overflow:hidden; text-overflow:ellipsis;
+    white-space:nowrap; }
+  .item .dur { color:#9a8f6a; font-variant-numeric:tabular-nums; }
+  .item button { padding:3px 8px; font-size:12px; }
+  .item.sel { border-color:#b3001b; }
+  video { width:100%; background:#000; border-radius:8px; max-height:300px; }
+  .previews { display:grid; grid-template-columns:1fr 1fr; gap:14px; }
+  table { width:100%; border-collapse:collapse; font-size:14px; }
+  td, th { padding:6px 8px; border-bottom:1px solid #262b33; text-align:left; }
+  th { color:#9a8f6a; font-size:12px; letter-spacing:1px; }
+  .num { font-variant-numeric:tabular-nums; }
+  .nudge button { padding:3px 7px; font-size:12px; }
+  input.start { width:96px; }
+  pre { background:#0c0e11; border:1px solid #262b33; border-radius:8px;
+    padding:10px; max-height:220px; overflow:auto; font-size:12px;
+    white-space:pre-wrap; }
+  .row { display:flex; gap:10px; align-items:center; flex-wrap:wrap; }
+  .grow { flex:1; }
+  a { color:#8ec5ff; }
+  .warn { color:#ffb84d; }
+  @media (max-width:900px) { main { grid-template-columns:1fr; }
+    .previews { grid-template-columns:1fr; } }
+</style>
+</head>
+<body>
+<header>
+  <h1>VESPER CUT STUDIO</h1><span>LOCAL EDITION</span>
+  <span class="hint">Lay the clips on their tracks, align, nudge, render.
+    Every align and render writes a session folder Vesper can read.</span>
+</header>
+<main>
+  <div>
+    <section>
+      <h2>FILES — CLICK TO ADD TO THE SELECTED TRACK</h2>
+      <div class="row">
+        <input type="text" id="browsePath" class="grow" placeholder="folder path">
+        <button id="browseGo">Open</button>
+        <button id="browseUp">↑ Up</button>
+      </div>
+      <div class="row" style="margin:10px 0">
+        <label><input type="radio" name="lane" value="flight" checked> FLIGHT</label>
+        <label><input type="radio" name="lane" value="witness"> WITNESS</label>
+        <label><input type="radio" name="lane" value="songs"> SONGS</label>
+      </div>
+      <div class="browse-list" id="browseList"></div>
+    </section>
+    <section>
+      <h2>TRACKS</h2>
+      <div style="margin-bottom:4px;color:#888;font-size:12px">FLIGHT — joined in this order (DJI chapters chain into one flight)</div>
+      <div class="lane" id="laneFlight"></div>
+      <div style="margin:10px 0 4px;color:#888;font-size:12px">WITNESS — one video (the timeline)</div>
+      <div class="lane" id="laneWitness"></div>
+      <div style="margin:10px 0 4px;color:#888;font-size:12px">SONGS — in play order</div>
+      <div class="lane" id="laneSongs"></div>
+    </section>
+  </div>
+  <div>
+    <section>
+      <h2>PREVIEW — SCRUB, THEN MARK THE PRESS</h2>
+      <div class="previews">
+        <div>
+          <div style="color:#888;font-size:12px;margin-bottom:4px">FLIGHT
+            <span id="flightWhich"></span></div>
+          <video id="vidFlight" controls preload="metadata"></video>
+          <div class="row" style="margin-top:8px">
+            <button id="markPress" class="primary">◉ MARK PRESS HERE</button>
+            <span>press at <b class="num" id="pressVal">—</b></span>
+            <button id="clearPress">clear</button>
+          </div>
+          <div style="color:#888;font-size:12px;margin-top:6px">Scrub the
+            flight video to the frame where you press play on the phone,
+            then tap MARK PRESS. Or type it:
+            <input type="number" id="pressType" step="0.05" style="width:90px">
+            <button id="pressSet">set</button></div>
+        </div>
+        <div>
+          <div style="color:#888;font-size:12px;margin-bottom:4px">WITNESS</div>
+          <video id="vidWitness" controls preload="metadata"></video>
+          <div style="color:#888;font-size:12px;margin-top:6px">Using the
+            VESPER SLATE page on your phone? The Studio finds the flash and
+            beep by itself at ALIGN — no press needed.</div>
+        </div>
+      </div>
+    </section>
+    <section>
+      <h2>ALIGN</h2>
+      <div class="row">
+        <button id="alignBtn" class="primary big">ALIGN SONGS</button>
+        <span id="alignInfo" class="num"></span>
+      </div>
+      <table id="songTable" style="margin-top:10px">
+        <thead><tr><th>SONG</th><th>WITNESS AT</th><th>MATCH</th>
+          <th>STARTS ON FLIGHT AT (s)</th><th>NUDGE</th></tr></thead>
+        <tbody></tbody>
+      </table>
+    </section>
+    <section>
+      <h2>RENDER</h2>
+      <div class="row">
+        <input type="text" id="outDir" class="grow" placeholder="output folder">
+        <input type="text" id="outName" value="vesper-cut-studio.mp4" style="width:220px">
+        <button id="renderBtn" class="primary big">RENDER</button>
+      </div>
+      <div class="row" style="margin-top:8px">
+        <span id="jobInfo"></span>
+        <span id="sessionInfo"></span>
+      </div>
+      <pre id="jobLog" style="display:none"></pre>
+    </section>
+  </div>
+</main>
+<script>
+"use strict";
+var state = { flight: [], witness: null, songs: [], press: null,
+              previewIdx: 0, placements: [] };
+var $ = function (id) { return document.getElementById(id); };
+
+function fmtT(s) { return (s === null || s === undefined || isNaN(s))
+  ? "—" : Number(s).toFixed(2) + "s"; }
+function mediaURL(p) { return "/media?path=" + encodeURIComponent(p); }
+
+async function probe(path) {
+  var r = await fetch("/api/probe?path=" + encodeURIComponent(path));
+  return r.json();
+}
+async function addToLane(lane, path) {
+  var info = await probe(path);
+  var item = { path: path, name: path.split(/[\\/]/).pop(),
+               duration: info.ok ? info.duration : 0 };
+  if (lane === "witness") { state.witness = item; loadWitness(); }
+  else { state[lane].push(item); if (lane === "flight") loadFlightPreview(state.flight.length - 1); }
+  renderLanes();
+}
+function laneHTML(lane) {
+  var items = lane === "witness" ? (state.witness ? [state.witness] : [])
+                                  : state[lane];
+  return items.map(function (it, i) {
+    return '<div class="item' + (lane === "flight" && i === state.previewIdx ? " sel" : "") + '">' +
+      '<span class="nm" title="' + it.path.replace(/"/g, "") + '">' + it.name + '</span>' +
+      '<span class="dur">' + fmtT(it.duration) + '</span>' +
+      (lane === "flight" ? '<button data-act="prev" data-l="' + lane + '" data-i="' + i + '">preview</button>' : "") +
+      (lane !== "witness" ? '<button data-act="up" data-l="' + lane + '" data-i="' + i + '">↑</button>' +
+        '<button data-act="dn" data-l="' + lane + '" data-i="' + i + '">↓</button>' : "") +
+      '<button data-act="rm" data-l="' + lane + '" data-i="' + i + '">✕</button></div>';
+  }).join("");
+}
+function renderLanes() {
+  $("laneFlight").innerHTML = laneHTML("flight") || '<div style="color:#666;font-size:13px">no flight clips yet</div>';
+  $("laneWitness").innerHTML = laneHTML("witness") || '<div style="color:#666;font-size:13px">no witness yet</div>';
+  $("laneSongs").innerHTML = laneHTML("songs") || '<div style="color:#666;font-size:13px">no songs yet</div>';
+}
+document.addEventListener("click", function (e) {
+  var b = e.target.closest("button[data-act]"); if (!b) return;
+  var lane = b.dataset.l, i = +b.dataset.i, arr = state[lane];
+  if (b.dataset.act === "rm") {
+    if (lane === "witness") { state.witness = null; $("vidWitness").removeAttribute("src"); }
+    else arr.splice(i, 1);
+  } else if (b.dataset.act === "up" && i > 0) {
+    var t = arr[i - 1]; arr[i - 1] = arr[i]; arr[i] = t;
+  } else if (b.dataset.act === "dn" && i < arr.length - 1) {
+    var t2 = arr[i + 1]; arr[i + 1] = arr[i]; arr[i] = t2;
+  } else if (b.dataset.act === "prev") { loadFlightPreview(i); }
+  renderLanes();
+});
+function loadFlightPreview(i) {
+  if (!state.flight.length) return;
+  state.previewIdx = Math.min(i, state.flight.length - 1);
+  $("vidFlight").src = mediaURL(state.flight[state.previewIdx].path);
+  $("flightWhich").textContent = "— clip " + (state.previewIdx + 1) +
+    " of " + state.flight.length + ": " + state.flight[state.previewIdx].name;
+  renderLanes();
+}
+function loadWitness() {
+  if (state.witness) $("vidWitness").src = mediaURL(state.witness.path);
+}
+function pressFromPreview() {
+  var off = 0;
+  for (var i = 0; i < state.previewIdx; i++) off += state.flight[i].duration;
+  return off + ($("vidFlight").currentTime || 0);
+}
+function setPress(v) {
+  state.press = v;
+  $("pressVal").textContent = (v === null) ? "—" : fmtT(v);
+  if (v !== null) $("pressType").value = Number(v).toFixed(2);
+}
+$("markPress").onclick = function () { setPress(pressFromPreview()); };
+$("clearPress").onclick = function () { setPress(null); };
+$("pressSet").onclick = function () {
+  var v = parseFloat($("pressType").value);
+  if (!isNaN(v)) setPress(v);
+};
+
+/* ---- file browser ---- */
+async function browse(path) {
+  var r = await fetch("/api/listdir?path=" + encodeURIComponent(path || ""));
+  var d = await r.json();
+  if (!d.ok) { $("browseList").innerHTML = '<div>' + (d.error || "error") + '</div>'; return; }
+  $("browsePath").value = d.path;
+  $("browseList").innerHTML = d.entries.map(function (en) {
+    return '<div class="' + (en.dir ? "dir" : "file") + '" data-p="' +
+      en.path.replace(/"/g, "&quot;") + '" data-d="' + (en.dir ? 1 : 0) + '">' +
+      (en.dir ? "📁 " : "🎞 ") + en.name + '</div>';
+  }).join("") || '<div style="color:#666">no media files here</div>';
+  $("browseList").dataset.parent = d.parent || "";
+}
+$("browseList").addEventListener("click", function (e) {
+  var div = e.target.closest("div[data-p]"); if (!div) return;
+  if (div.dataset.d === "1") browse(div.dataset.p);
+  else addToLane(document.querySelector('input[name=lane]:checked').value,
+                 div.dataset.p);
+});
+$("browseGo").onclick = function () { browse($("browsePath").value); };
+$("browseUp").onclick = function () {
+  var p = $("browseList").dataset.parent; if (p) browse(p); };
+
+/* ---- align ---- */
+function songRows() {
+  var tb = $("songTable").querySelector("tbody");
+  tb.innerHTML = state.placements.map(function (p, i) {
+    return '<tr><td>' + p.name + '</td>' +
+      '<td class="num">' + fmtT(p.witness_pos) + '</td>' +
+      '<td class="num">' + (p.strength ? p.strength.toFixed(1) + "×" : "—") + '</td>' +
+      '<td><input type="number" class="start" step="0.01" data-i="' + i +
+        '" value="' + Number(p.start).toFixed(2) + '"></td>' +
+      '<td class="nudge">' +
+        '<button data-n="-0.5" data-i="' + i + '">−0.5</button>' +
+        '<button data-n="-0.05" data-i="' + i + '">−0.05</button>' +
+        '<button data-n="0.05" data-i="' + i + '">+0.05</button>' +
+        '<button data-n="0.5" data-i="' + i + '">+0.5</button></td></tr>';
+  }).join("");
+}
+document.addEventListener("click", function (e) {
+  var b = e.target.closest("button[data-n]"); if (!b) return;
+  var inp = document.querySelector('input.start[data-i="' + b.dataset.i + '"]');
+  inp.value = (parseFloat(inp.value || 0) + parseFloat(b.dataset.n)).toFixed(2);
+});
+$("alignBtn").onclick = async function () {
+  if (!state.flight.length) { alert("Add at least one flight clip."); return; }
+  $("alignInfo").textContent = "aligning… (correlation can take a minute)";
+  var body = { flight: state.flight.map(function (f) { return f.path; }),
+    witness: state.witness ? state.witness.path : null,
+    songs: state.songs.map(function (s) { return s.path; }),
+    press: state.press };
+  var r = await fetch("/api/align", { method: "POST",
+    headers: { "Content-Type": "application/json" },
+    body: JSON.stringify(body) });
+  var d = await r.json();
+  if (!d.ok) { $("alignInfo").textContent = "align failed: " + (d.error || "");
+    if (d.session) showSession(d.session); return; }
+  state.placements = d.placements;
+  var det = d.detections || {};
+  $("alignInfo").textContent = "anchor: " + det.anchor +
+    " · delta " + (det.delta >= 0 ? "+" : "") + Number(det.delta || 0).toFixed(2) + "s" +
+    (det.witness_skew_seconds !== null && det.witness_skew_seconds !== undefined
+      ? " · witness A/V skew " + Number(det.witness_skew_seconds).toFixed(2) + "s" : "");
+  songRows();
+  if (!$("outDir").value && state.flight.length)
+    $("outDir").value = state.flight[0].path.replace(/[\\/][^\\/]*$/, "");
+  showSession(d.session);
+};
+function showSession(dir) {
+  $("sessionInfo").innerHTML = 'session: <a href="/api/sessionlog?dir=' +
+    encodeURIComponent(dir) + '" target="_blank">' + dir + '</a>';
+}
+/* ---- render ---- */
+$("renderBtn").onclick = async function () {
+  var starts = {};
+  document.querySelectorAll("input.start").forEach(function (inp) {
+    starts[+inp.dataset.i] = parseFloat(inp.value || 0);
+  });
+  var songs = state.songs.map(function (s, i) {
+    var placed = state.placements[i];
+    return { path: s.path,
+             start: (i in starts) ? starts[i] : (placed ? placed.start : 0) };
+  });
+  if (!state.placements.length && songs.length) {
+    songs = state.songs.map(function (s, i) {
+      return { path: s.path, start: 0 }; });
+  }
+  var body = { flight: state.flight.map(function (f) { return f.path; }),
+    songs: songs, outdir: $("outDir").value, outname: $("outName").value,
+    press: state.press };
+  var r = await fetch("/api/render", { method: "POST",
+    headers: { "Content-Type": "application/json" },
+    body: JSON.stringify(body) });
+  var d = await r.json();
+  if (!d.ok) { $("jobInfo").textContent = "render failed to start"; return; }
+  $("jobLog").style.display = "block";
+  var poll = setInterval(async function () {
+    var jr = await (await fetch("/api/job/" + d.job)).json();
+    $("jobLog").textContent = jr.log || "";
+    if (jr.session) showSession(jr.session);
+    if (jr.status === "done") {
+      clearInterval(poll);
+      $("jobInfo").textContent = "DONE → " + jr.output;
+    } else if (jr.status === "failed") {
+      clearInterval(poll);
+      $("jobInfo").textContent = "FAILED: " + (jr.error || "");
+    } else { $("jobInfo").textContent = "rendering…"; }
+  }, 1500);
+};
+browse("");
+renderLanes();
+</script>
+</body>
+</html>

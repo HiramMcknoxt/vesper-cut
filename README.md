@@ -129,6 +129,58 @@ the worker's fetch URL never changes.
 
 ---
 
+## STUDIO — the local edition (added Dec 18, 2026)
+
+A third edition, for Corey's own PC (deployed to Goliath at
+`C:\Muse\vesper-cut-studio\`; source in this repo under
+`vesper-cut-studio/`). Corey directed it on a voice call after the
+press-anchored Dec 17 rebuild: he wants to lay the tracks himself, test
+the cut, and hand Vesper evidence instead of descriptions.
+
+- **Localhost web app** (`vesper_cut_studio.py`, stdlib + numpy): tracks
+  for FLIGHT chapters (auto-joined, DJI chapters chain), one WITNESS, and
+  ordered SONGS; he adds files from a built-in folder browser, drags the
+  order, scrubs previews of the flight and witness, and taps
+  **MARK PRESS** at the visible press.
+- **ALIGN** cross-correlates each song into the witness audio (the proven
+  Dec 17 method — verified Dec 18 against the session's own numbers:
+  Real Life at witness 101.26 s, Oxis at 244.68 s, press-anchored to
+  107.20 / 250.61 s, exactly the delivered build). Anchors, in order:
+  the **VESPER SLATE** (below), then MARK PRESS, then witness-from-zero
+  with a warning — a witness's audio can sit seconds off its picture.
+- **RENDER** joins and lays the songs locally at his nudged numbers.
+- **The feedback loop is the session folder:** every align/render writes
+  `sessions/<stamp>-<kind>/` with `session.json`, `session.log` (inputs,
+  correlation peaks, anchor + delta, ffmpeg commands) and `frames/`
+  stills at the press, the slate flash, and each song start. Corey tests
+  in DaVinci, says how it's off, and Vesper reads the session over the
+  share and tunes. No giant files travel.
+- **Launch:** double-click `launch_studio.pyw` (a small GUI window holds
+  the server; the Studio opens in the browser at 127.0.0.1:8765).
+
+### VESPER SLATE — the digital clapboard
+
+Corey's physical slate never arrived, so the phone is the slate:
+`slate.html` inside the Studio folder in this repo, deployed as its own
+Cloudflare Pages project at **https://vesper-slate.pages.dev** (project
+`vesper-slate`, live since Dec 18, 2026), and also served by the Studio
+itself at `/slate`. One big button → 3-2-1 countdown → at zero, a
+white/red full-screen flash (~120 ms per color) and a loud 2 kHz beep
+fire at the same instant, then a running take timer; END MARKER fires a
+double flash/beep for tail slates. He starts the witness and drone
+recordings, holds the phone where both cameras see it, and taps — the
+flash lands in every video and the beep in every audio track at one
+instant, and the Studio's ALIGN welds the timelines to it (frame-luma
+spike in the flight video + 2 kHz burst onset in the witness audio;
+synthetic-test error Dec 18: flash exact to the frame, beep within
+8–24 ms). The slate workflow replaces press-hunting for future flights;
+the Dec 17 flight has no slate, so the press method stays for it. An
+Android build of the same page for Corey's Galaxy A16 ships as
+`vesper-slate.apk` (package `org.stoicopposition.vesperslate`,
+debug-signed for sideloading).
+
+---
+
 ## Verified (Dec 17, 2026, this redesign)
 
 - **Pipeline commands** (join in declared order → song lay-in) proven with
