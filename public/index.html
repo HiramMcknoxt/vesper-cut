@@ -1,0 +1,303 @@
+<!DOCTYPE html>
+<!-- VESPER · the evening watch — Vesper Cut (public, GaiusFPV) -->
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Vesper Cut — GaiusFPV · cut your flight in your browser</title>
+<style>
+  :root { color-scheme: dark; }
+  * { box-sizing: border-box; }
+  body { margin: 0; font-family: system-ui, -apple-system, sans-serif; background: #10131a; color: #f2f4f8; }
+  main { max-width: 680px; margin: 0 auto; padding: 20px 16px 56px; }
+  h1 { font-size: 32px; margin: 6px 0 2px; }
+  .brand { color: #c9a86a; font-weight: 700; letter-spacing: .04em; font-size: 14px; text-transform: uppercase; }
+  .sub { color: #aab4c4; font-size: 16px; line-height: 1.5; margin: 6px 0 18px; }
+  .sub b { color: #e8edf5; }
+  .lane { background: #171c28; border: 1px solid #26314a; border-radius: 14px; padding: 14px; margin-top: 14px; }
+  .lane h2 { margin: 0 0 4px; font-size: 19px; }
+  .lane .why { color: #8fa0b8; font-size: 13.5px; line-height: 1.45; margin: 0 0 10px; }
+  .addbtn { width: 100%; padding: 15px; font-size: 16.5px; font-weight: 700; background: #1d2637; color: #fff; border: 2.5px dashed #4a6fa5; border-radius: 12px; cursor: pointer; }
+  .addbtn:active { background: #27334d; }
+  input[type=file] { display: none; }
+  .row { display: flex; align-items: center; gap: 8px; background: #10141f; border-radius: 10px; padding: 9px 10px; margin-top: 8px; }
+  .row.dragging { opacity: .45; }
+  .row .grip { cursor: grab; color: #66738a; font-size: 18px; padding: 4px 2px; touch-action: none; }
+  .row .nm { flex: 1; word-break: break-all; font-size: 14.5px; }
+  .row .sz { color: #aab4c4; font-size: 12.5px; white-space: nowrap; }
+  .row button { background: #2a3247; color: #fff; border: 0; border-radius: 8px; font-size: 15px; padding: 7px 10px; cursor: pointer; }
+  .empty { color: #66738a; font-size: 14px; margin-top: 8px; }
+  #warn { display: none; background: #4a3423; color: #ffd9a8; border-radius: 12px; padding: 13px 14px; font-size: 14.5px; line-height: 1.45; margin-top: 16px; }
+  #block { display: none; background: #4a2323; color: #ffb3b3; border-radius: 12px; padding: 13px 14px; font-size: 14.5px; line-height: 1.45; margin-top: 10px; }
+  #goBtn { display: block; width: 100%; margin-top: 20px; padding: 21px 16px; font-size: 23px; font-weight: 800; background: #57a773; color: #08130c; border: 0; border-radius: 16px; cursor: pointer; }
+  #goBtn:disabled { background: #33405a; color: #8fa0b8; }
+  .bar { height: 12px; background: #232b3d; border-radius: 6px; overflow: hidden; margin-top: 12px; display: none; }
+  .bar i { display: block; height: 100%; width: 0%; background: #57a773; transition: width .2s; }
+  #status { margin-top: 12px; font-size: 15.5px; line-height: 1.5; display: none; }
+  #dlBtn { display: none; width: 100%; margin-top: 14px; padding: 19px 16px; font-size: 20px; font-weight: 800; background: #c9a86a; color: #171106; border: 0; border-radius: 16px; cursor: pointer; text-align: center; text-decoration: none; }
+  .card { background: #171c28; border-radius: 12px; padding: 14px; margin-top: 22px; font-size: 14.5px; line-height: 1.55; color: #cfd8e6; }
+  .card h3 { margin: 0 0 6px; color: #f2f4f8; font-size: 16.5px; }
+  footer { margin-top: 40px; color: #66738a; font-size: 13px; line-height: 1.55; text-align: center; }
+  a { color: #8fb7e8; }
+</style>
+</head>
+<body>
+<main>
+  <div class="brand">GaiusFPV</div>
+  <h1>🦉 Vesper Cut</h1>
+  <p class="sub">Line up your flight videos and your songs, press <b>GO</b>, and get
+  one finished cut back. <b>Everything runs on your own device</b> — your files are
+  never uploaded anywhere, nothing is stored, and when you close this tab it's
+  all gone. This tool works on files from your own device; it can't pull
+  YouTube or other links, and that's on purpose.</p>
+
+  <section class="lane" id="lane-videos">
+    <h2>🎬 Videos — in flying order</h2>
+    <p class="why">Your flight clips or DJI chapters, in the order they should play.
+    Chapters of one flight just chain together. Drag to reorder, or use the arrows.</p>
+    <button class="addbtn" type="button" data-add="videos">＋ Add video files</button>
+    <input type="file" id="pick-videos" multiple accept="video/*,.mp4,.mov,.m4v,.mkv">
+    <div class="items"></div>
+  </section>
+
+  <section class="lane" id="lane-witness">
+    <h2>👀 Witness — optional</h2>
+    <p class="why">Park a witness recording (the phone that recorded the room) here to
+    keep the whole pile in one place. This browser cut follows the order you set,
+    so the witness isn't used — the self-host version can use it to auto-order songs.</p>
+    <button class="addbtn" type="button" data-add="witness">＋ Add witness file</button>
+    <input type="file" id="pick-witness" multiple accept="video/*,audio/*,.mp4,.mov,.m4v,.mp3,.wav">
+    <div class="items"></div>
+  </section>
+
+  <section class="lane" id="lane-songs">
+    <h2>🎵 Songs — in play order</h2>
+    <p class="why">The songs you flew to, in the order they should play. They start
+    at the very beginning of the cut and run back to back.</p>
+    <button class="addbtn" type="button" data-add="songs">＋ Add song files</button>
+    <input type="file" id="pick-songs" multiple accept="audio/*,.mp3,.m4a,.wav,.aac,.flac,.ogg">
+    <div class="items"></div>
+  </section>
+
+  <div id="warn"></div>
+  <div id="block"></div>
+
+  <button id="goBtn" type="button" disabled>GO — make my cut</button>
+  <div class="bar" id="bar"><i></i></div>
+  <div id="status"></div>
+  <a id="dlBtn" href="#" download>⬇ Download your cut</a>
+
+  <div class="card">
+    <h3>How big can a pile be?</h3>
+    A browser tab is a small workshop. The cutter (FFmpeg, running as WebAssembly
+    on your device) has about <b>2 GB of total room</b> for your files plus the
+    finished cut, and phones give it much less than a desktop does. This page
+    warns you as a pile grows and stops at <b>1.5 GB total</b> — past that, tabs
+    tend to die quietly mid-cut. Stream-copy joining is fast and light; if your
+    clips don't match and it has to re-encode, expect it to take a while.
+  </div>
+  <div class="card">
+    <h3>Got a full flight day — 10 GB of chapters?</h3>
+    That's past what any browser should hold. Vesper Cut is free software
+    (AGPLv3): the same cutter also ships as a <b>self-host kit</b> that runs on
+    your own computer with no size ceiling, and it's the version that can order
+    songs from a witness recording for you. The kit travels with the source code.
+  </div>
+
+  <footer>
+    Vesper Cut — a GaiusFPV tool<br>
+    Produced and Directed by Corey Spangler · Coded by Vesper<br>
+    Free software under the AGPLv3. First GO loads the ~31 MB cutter engine
+    (FFmpeg.wasm) from this site to your device — after that it works offline.
+  </footer>
+</main>
+
+<script type="module">
+const $ = (s) => document.querySelector(s);
+const HARD_FILE = 2 * 1e9;        // a single file past ~2 GB cannot fit the wasm room
+const HARD_TOTAL = 1.5 * 1e9;     // page cap — past this, tabs die mid-cut
+const WARN_TOTAL = 400 * 1e6;     // desktop caution line
+const SMALL_DEVICE = (navigator.deviceMemory && navigator.deviceMemory <= 4) ||
+                     /Android|iPhone|iPad/i.test(navigator.userAgent);
+const WARN_SMALL = 150 * 1e6;
+
+const lanes = { videos: [], witness: [], songs: [] };
+let dragCtx = null;
+
+const fmtSize = (n) => {
+  if (n >= 1e9) return (n / 1e9).toFixed(2) + " GB";
+  if (n >= 1e6) return (n / 1e6).toFixed(1) + " MB";
+  if (n >= 1e3) return (n / 1e3).toFixed(0) + " KB";
+  return n + " B";
+};
+const totalBytes = () => Object.values(lanes).flat().reduce((s, f) => s + f.size, 0);
+
+function render() {
+  for (const [name, files] of Object.entries(lanes)) {
+    const box = document.querySelector(`#lane-${name} .items`);
+    box.innerHTML = "";
+    if (!files.length) {
+      box.innerHTML = '<div class="empty">Nothing here yet.</div>';
+    }
+    files.forEach((f, i) => {
+      const row = document.createElement("div");
+      row.className = "row"; row.draggable = true;
+      row.innerHTML = `<span class="grip" title="drag to reorder">⠿</span>
+        <span class="nm"></span><span class="sz">${fmtSize(f.size)}</span>`;
+      row.querySelector(".nm").textContent = f.name;
+      const mk = (label, title, fn) => {
+        const b = document.createElement("button");
+        b.type = "button"; b.textContent = label; b.title = title;
+        b.addEventListener("click", fn); return b;
+      };
+      row.appendChild(mk("↑", "move up", () => { if (i > 0) { [files[i-1], files[i]] = [files[i], files[i-1]]; render(); } }));
+      row.appendChild(mk("↓", "move down", () => { if (i < files.length - 1) { [files[i+1], files[i]] = [files[i], files[i+1]]; render(); } }));
+      row.appendChild(mk("✕", "remove", () => { files.splice(i, 1); render(); }));
+      row.addEventListener("dragstart", (e) => { dragCtx = { name, i }; row.classList.add("dragging"); e.dataTransfer.effectAllowed = "move"; });
+      row.addEventListener("dragend", () => { dragCtx = null; render(); });
+      row.addEventListener("dragover", (e) => { e.preventDefault(); });
+      row.addEventListener("drop", (e) => {
+        e.preventDefault();
+        if (!dragCtx || dragCtx.name !== name) return;
+        const [moved] = files.splice(dragCtx.i, 1);
+        files.splice(i, 0, moved);
+        dragCtx = null; render();
+      });
+      box.appendChild(row);
+    });
+  }
+  const total = totalBytes();
+  const warn = $("#warn"), block = $("#block");
+  warn.style.display = "none"; block.style.display = "none";
+  const warnAt = SMALL_DEVICE ? WARN_SMALL : WARN_TOTAL;
+  if (total > HARD_TOTAL) {
+    block.style.display = "block";
+    block.textContent = `This pile is ${fmtSize(total)} — past the ${fmtSize(HARD_TOTAL)} a browser tab can safely hold. Take some files out, or use the self-host kit (see below) for piles this big.`;
+  } else if (total >= warnAt) {
+    warn.style.display = "block";
+    warn.textContent = SMALL_DEVICE
+      ? `Heads up: ${fmtSize(total)} is a lot for a phone browser. It may work — a desktop browser is the safer bet for a pile this size.`
+      : `Heads up: ${fmtSize(total)} in the pile. Fine on most desktops; keep this tab in front while it works.`;
+  }
+  $("#goBtn").disabled = lanes.videos.length === 0 || total > HARD_TOTAL;
+}
+
+document.querySelectorAll("[data-add]").forEach((btn) => {
+  const name = btn.getAttribute("data-add");
+  btn.addEventListener("click", () => $("#pick-" + name).click());
+  $("#pick-" + name).addEventListener("change", (e) => {
+    for (const f of e.target.files) {
+      if (f.size > HARD_FILE) {
+        alert(`"${f.name}" is ${fmtSize(f.size)} — a single file that big can't fit in a browser tab. It's the one file the self-host kit exists for.`);
+        continue;
+      }
+      lanes[name].push(f);
+    }
+    e.target.value = "";
+    render();
+  });
+  const lane = $("#lane-" + name);
+  lane.addEventListener("dragover", (e) => e.preventDefault());
+  lane.addEventListener("drop", (e) => {
+    if (e.target.closest(".row")) return; // row drop handles reordering
+    e.preventDefault();
+    for (const f of e.dataTransfer.files) {
+      if (f.size > HARD_FILE) { alert(`"${f.name}" is too big for a browser tab.`); continue; }
+      lanes[name].push(f);
+    }
+    render();
+  });
+});
+
+function setStatus(msg) { const s = $("#status"); s.style.display = "block"; s.textContent = msg; }
+function setBar(frac) { const b = $("#bar"); b.style.display = "block"; b.querySelector("i").style.width = (frac * 100).toFixed(1) + "%"; }
+
+$("#goBtn").addEventListener("click", async () => {
+  const goBtn = $("#goBtn");
+  goBtn.disabled = true;
+  $("#dlBtn").style.display = "none";
+  try {
+    setStatus("Loading the cutter — a one-time ~31 MB download to your device…");
+    const { FFmpeg } = await import("/vendor/ffmpeg/index.js");
+    const { fetchFile } = await import("/vendor/util/index.js");
+    // The 32 MB engine core travels in 8 MB parts (Pages caps a single file
+    // at 25 MB); stitch it back into one blob, same-origin the whole way.
+    const WASM_PARTS = 4;
+    const partBufs = await Promise.all(Array.from({ length: WASM_PARTS }, async (_, i) => {
+      const r = await fetch(`/vendor/core/ffmpeg-core.wasm.part0${i}`);
+      if (!r.ok) throw new Error("the cutter engine failed to load (part " + i + ")");
+      return r.arrayBuffer();
+    }));
+    const wasmURL = URL.createObjectURL(new Blob(partBufs, { type: "application/wasm" }));
+    const ffmpeg = new FFmpeg();
+    ffmpeg.on("progress", ({ progress }) => setBar(Math.min(1, Math.max(0, progress))));
+    await ffmpeg.load({
+      classWorkerURL: "/vendor/ffmpeg/worker.js",
+      coreURL: "/vendor/core/ffmpeg-core.js",
+      wasmURL,
+    });
+
+    const written = [];
+    const put = async (name, file) => { await ffmpeg.writeFile(name, await fetchFile(file)); written.push(name); };
+    const ext = (f, fb) => { const m = f.name.match(/\.(\w{2,5})$/); return m ? m[1].toLowerCase() : fb; };
+
+    // 1) join the videos, in the order on the page
+    setStatus("Joining your videos in order…");
+    const vnames = [];
+    for (let i = 0; i < lanes.videos.length; i++) {
+      const n = `v${i}.${ext(lanes.videos[i], "mp4")}`;
+      await put(n, lanes.videos[i]); vnames.push(n);
+    }
+    await ffmpeg.writeFile("vlist.txt", new TextEncoder().encode(vnames.map((n) => `file '${n}'`).join("\n") + "\n"));
+    written.push("vlist.txt");
+    let rc = await ffmpeg.exec(["-f", "concat", "-safe", "0", "-i", "vlist.txt", "-c", "copy", "joined.mp4"]);
+    if (rc !== 0) {
+      setStatus("Your clips don't share one format, so this is taking the slow road (re-encoding the join)…");
+      rc = await ffmpeg.exec(["-f", "concat", "-safe", "0", "-i", "vlist.txt", "-c:v", "libx264", "-crf", "18", "-preset", "veryfast", "-an", "joined.mp4"]);
+      if (rc !== 0) throw new Error("the join failed");
+    }
+    written.push("joined.mp4");
+
+    // 2) lay the songs in, in the order on the page, from t=0
+    let outName = "joined.mp4";
+    if (lanes.songs.length) {
+      setStatus("Laying your songs in, in order…");
+      const snames = [];
+      for (let i = 0; i < lanes.songs.length; i++) {
+        const n = `s${i}.${ext(lanes.songs[i], "mp3")}`;
+        await put(n, lanes.songs[i]); snames.push(n);
+      }
+      await ffmpeg.writeFile("alist.txt", new TextEncoder().encode(snames.map((n) => `file '${n}'`).join("\n") + "\n"));
+      written.push("alist.txt");
+      rc = await ffmpeg.exec(["-i", "joined.mp4", "-f", "concat", "-safe", "0", "-i", "alist.txt",
+        "-map", "0:v:0", "-map", "1:a:0", "-c:v", "copy", "-c:a", "aac", "-b:a", "192k", "out.mp4"]);
+      if (rc !== 0) throw new Error("the song lay-in failed");
+      written.push("out.mp4");
+      outName = "out.mp4";
+    }
+
+    // 3) hand it back, then wipe the workbench
+    const data = await ffmpeg.readFile(outName);
+    const blob = new Blob([data.buffer], { type: "video/mp4" });
+    const url = URL.createObjectURL(blob);
+    const stamp = new Date().toISOString().slice(0, 10);
+    const dl = $("#dlBtn");
+    dl.href = url;
+    dl.setAttribute("download", `vesper-cut-${stamp}.mp4`);
+    dl.textContent = `⬇ Download your cut (${fmtSize(blob.size)})`;
+    dl.style.display = "block";
+    setStatus("Done! Your cut is ready below. Nothing was uploaded, and nothing is kept — closing this tab wipes the workbench.");
+    setBar(1);
+    for (const n of written) { try { await ffmpeg.deleteFile(n); } catch (e) {} }
+  } catch (e) {
+    setStatus("⚠️ The cut didn't finish: " + (e && e.message ? e.message : e) +
+      " — if the pile is big, the browser may have run out of room. Try a smaller pile, a desktop browser, or the self-host kit.");
+  } finally {
+    goBtn.disabled = lanes.videos.length === 0;
+  }
+});
+
+render();
+</script>
+</body>
+</html>
