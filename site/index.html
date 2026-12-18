@@ -1,0 +1,264 @@
+<!DOCTYPE html>
+<!-- VESPER · the evening watch — Vesper Cut (personal), for Corey Spangler -->
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Vesper Cut — Corey's slip printer</title>
+<style>
+  :root { color-scheme: dark; }
+  * { box-sizing: border-box; }
+  body { margin: 0; font-family: system-ui, -apple-system, sans-serif; background: #10131a; color: #f2f4f8; }
+  main { max-width: 680px; margin: 0 auto; padding: 20px 16px 56px; }
+  h1 { font-size: 30px; margin: 8px 0 2px; }
+  .sub { color: #aab4c4; font-size: 15.5px; line-height: 1.5; margin: 0 0 18px; }
+  .sub b { color: #e8edf5; }
+  h2.sec { margin: 26px 0 6px; font-size: 21px; }
+  .inbox { background: #171c28; border: 1px solid #26314a; border-radius: 14px; padding: 14px; }
+  .inbox .hd { display: flex; align-items: baseline; gap: 10px; }
+  .inbox .hd .t { font-weight: 700; font-size: 16.5px; flex: 1; }
+  .inbox .hd .when { color: #66738a; font-size: 12.5px; }
+  .inbox .hd button, .mini { background: #2a3247; color: #fff; border: 0; border-radius: 8px; font-size: 13.5px; padding: 7px 11px; cursor: pointer; }
+  .ifile { display: flex; align-items: center; gap: 8px; background: #10141f; border-radius: 10px; padding: 9px 10px; margin-top: 8px; }
+  .ifile .nm { flex: 1; word-break: break-all; font-size: 14.5px; }
+  .ifile .sz { color: #aab4c4; font-size: 12.5px; white-space: nowrap; }
+  .ifile button { background: #2a3247; color: #fff; border: 0; border-radius: 8px; font-size: 13px; padding: 7px 9px; cursor: pointer; white-space: nowrap; }
+  .lane { background: #171c28; border: 1px solid #26314a; border-radius: 14px; padding: 14px; margin-top: 14px; }
+  .lane h2 { margin: 0 0 4px; font-size: 19px; }
+  .lane .why { color: #8fa0b8; font-size: 13.5px; line-height: 1.45; margin: 0 0 8px; }
+  .row { display: flex; align-items: center; gap: 8px; background: #10141f; border-radius: 10px; padding: 9px 10px; margin-top: 8px; }
+  .row.dragging { opacity: .45; }
+  .row .grip { cursor: grab; color: #66738a; font-size: 18px; padding: 4px 2px; }
+  .row .nm { flex: 1; word-break: break-all; font-size: 14.5px; }
+  .row .tag { color: #c9a86a; font-size: 11.5px; white-space: nowrap; }
+  .row .sz { color: #aab4c4; font-size: 12.5px; white-space: nowrap; }
+  .row button { background: #2a3247; color: #fff; border: 0; border-radius: 8px; font-size: 15px; padding: 7px 10px; cursor: pointer; }
+  .empty { color: #66738a; font-size: 14px; margin-top: 8px; }
+  .adder { display: flex; gap: 8px; margin-top: 10px; }
+  .adder input { flex: 1; font-size: 15px; padding: 11px; border-radius: 10px; border: 1px solid #33405a; background: #10141f; color: #fff; min-width: 0; }
+  .adder button { background: #2a3247; color: #fff; border: 0; border-radius: 10px; font-size: 14.5px; padding: 11px 14px; cursor: pointer; white-space: nowrap; }
+  #goBtn { display: block; width: 100%; margin-top: 22px; padding: 21px 16px; font-size: 23px; font-weight: 800; background: #57a773; color: #08130c; border: 0; border-radius: 16px; cursor: pointer; }
+  #goBtn:disabled { background: #33405a; color: #8fa0b8; }
+  #slipBox { display: none; margin-top: 20px; background: #14231a; border: 1px solid #2c5c3e; border-radius: 14px; padding: 16px; }
+  #slipBox .code { font-size: 26px; font-weight: 800; letter-spacing: .03em; }
+  #slipBox p { color: #cfd8e6; font-size: 15px; line-height: 1.5; }
+  #slipText { width: 100%; min-height: 150px; font-size: 12.5px; font-family: ui-monospace, monospace; padding: 10px; border-radius: 10px; border: 1px solid #33405a; background: #0c100d; color: #b9e4c6; }
+  .bigbtn { display: block; width: 100%; margin-top: 10px; padding: 15px; font-size: 17px; font-weight: 700; background: #57a773; color: #08130c; border: 0; border-radius: 12px; cursor: pointer; text-align: center; text-decoration: none; }
+  .ghostbtn { display: block; width: 100%; margin-top: 8px; padding: 12px; font-size: 15px; background: #2a3247; color: #fff; border: 0; border-radius: 12px; cursor: pointer; text-align: center; text-decoration: none; }
+  footer { margin-top: 44px; color: #66738a; font-size: 13px; line-height: 1.5; text-align: center; }
+</style>
+</head>
+<body>
+<main>
+  <div style="font-size:34px">🦉</div>
+  <h1>Vesper Cut — yours</h1>
+  <p class="sub">Your flight files already live in your <b>Google Drive</b> — drop them in
+  the <b>“Vesper Cut Inbox”</b> folder from your phone and they upload in the background.
+  Line them up here, drag them into order, press <b>GO</b>, and paste the slip to Vesper.
+  She runs it against your Drive and the finished cut lands in <b>“Vesper Cut — Finished.”</b>
+  Nothing uploads through this page, and the page holds no Google sign-in — the list below
+  is a snapshot Vesper keeps fresh.</p>
+
+  <div class="inbox">
+    <div class="hd"><span class="t">📥 Your Drive inbox</span><span class="when" id="inboxWhen"></span>
+      <button type="button" id="inboxRefresh">↻ Reload list</button></div>
+    <div id="inboxList"><p class="empty">Loading your list…</p></div>
+    <p class="empty" style="margin-top:10px">Don't see a file? It may have landed after the last
+    snapshot — tell Vesper “refresh my Vesper Cut inbox” and reload.</p>
+    <div class="adder">
+      <input id="driveLink" type="text" placeholder="…or paste a Drive file link to add it directly">
+      <button type="button" id="driveLinkBtn">Add</button>
+    </div>
+    <div class="adder" style="margin-top:6px">
+      <span class="empty" style="margin:0">Add pasted link to:</span>
+      <button type="button" class="mini" data-dest="videos">Videos</button>
+      <button type="button" class="mini" data-dest="witness">Witness</button>
+      <button type="button" class="mini" data-dest="songs">Songs</button>
+    </div>
+  </div>
+
+  <section class="lane" id="lane-videos">
+    <h2>🎬 Videos — in flying order</h2>
+    <p class="why">Drive files only for video — never a YouTube link. YouTube re-encodes
+    uploads: it crushes D-Log, merges your chapters, and strips the original timestamps.
+    Drive keeps the real files.</p>
+    <div class="items"></div>
+  </section>
+
+  <section class="lane" id="lane-witness">
+    <h2>👀 Witness — optional</h2>
+    <p class="why">The room recording, if you made one. It's carried on the slip;
+    the cut follows the order you set.</p>
+    <div class="items"></div>
+  </section>
+
+  <section class="lane" id="lane-songs">
+    <h2>🎵 Songs — in play order</h2>
+    <p class="why">Each song is a Drive file <i>or</i> a YouTube/Rumble link. Link songs are
+    pulled as audio with yt-dlp when the job runs — the Sonus trick. YouTube audio is
+    lossy; that's the accepted trade.</p>
+    <div class="items"></div>
+    <div class="adder">
+      <input id="songLink" type="text" placeholder="Paste a YouTube or Rumble link for a song">
+      <button type="button" id="songLinkBtn">＋ Add song link</button>
+    </div>
+  </section>
+
+  <button id="goBtn" type="button" disabled>GO — print my job slip</button>
+
+  <div id="slipBox">
+    <div class="code" id="slipCode"></div>
+    <p>Now paste this slip to Vesper in chat. She runs it right away: videos joined in
+    your order, songs laid in from the start, cut delivered to “Vesper Cut — Finished” in Drive.</p>
+    <textarea id="slipText" readonly></textarea>
+    <button class="bigbtn" type="button" id="copyBtn">📋 Copy the slip</button>
+    <a class="ghostbtn" id="dlSlip" href="#" download>⬇ Download the slip file instead</a>
+  </div>
+
+  <footer>
+    Vesper Cut — Produced and Directed by Corey Spangler, Coded by Vesper<br>
+    Free software under the AGPLv3 · This page is gated to Corey only.
+  </footer>
+</main>
+
+<script>
+const $ = (s) => document.querySelector(s);
+const lanes = { videos: [], witness: [], songs: [] };
+let dragCtx = null;
+let linkDest = "videos";
+
+const fmtSize = (n) => {
+  if (!n && n !== 0) return "";
+  if (n >= 1e9) return (n / 1e9).toFixed(2) + " GB";
+  if (n >= 1e6) return (n / 1e6).toFixed(1) + " MB";
+  if (n >= 1e3) return (n / 1e3).toFixed(0) + " KB";
+  return n + " B";
+};
+
+function render() {
+  for (const [name, items] of Object.entries(lanes)) {
+    const box = document.querySelector(`#lane-${name} .items`);
+    box.innerHTML = "";
+    if (!items.length) box.innerHTML = '<div class="empty">Nothing here yet — add from your inbox above.</div>';
+    items.forEach((it, i) => {
+      const row = document.createElement("div");
+      row.className = "row"; row.draggable = true;
+      const label = it.kind === "link" ? it.url : it.name;
+      const tag = it.kind === "link" ? '<span class="tag">🔗 link song</span>' : "";
+      const sz = it.kind === "link" ? "" : `<span class="sz">${fmtSize(it.size)}</span>`;
+      row.innerHTML = `<span class="grip">⠿</span><span class="nm"></span>${tag}${sz}`;
+      row.querySelector(".nm").textContent = label;
+      const mk = (t, fn) => { const b = document.createElement("button"); b.type = "button"; b.textContent = t; b.addEventListener("click", fn); return b; };
+      row.appendChild(mk("↑", () => { if (i > 0) { [items[i-1], items[i]] = [items[i], items[i-1]]; render(); } }));
+      row.appendChild(mk("↓", () => { if (i < items.length - 1) { [items[i+1], items[i]] = [items[i], items[i+1]]; render(); } }));
+      row.appendChild(mk("✕", () => { items.splice(i, 1); render(); }));
+      row.addEventListener("dragstart", (e) => { dragCtx = { name, i }; row.classList.add("dragging"); e.dataTransfer.effectAllowed = "move"; });
+      row.addEventListener("dragend", () => { dragCtx = null; render(); });
+      row.addEventListener("dragover", (e) => e.preventDefault());
+      row.addEventListener("drop", (e) => {
+        e.preventDefault();
+        if (!dragCtx || dragCtx.name !== name) return;
+        const [moved] = items.splice(dragCtx.i, 1);
+        items.splice(i, 0, moved);
+        dragCtx = null; render();
+      });
+      box.appendChild(row);
+    });
+  }
+  $("#goBtn").disabled = lanes.videos.length === 0;
+  document.querySelectorAll("[data-dest]").forEach((b) => {
+    b.style.outline = b.getAttribute("data-dest") === linkDest ? "2px solid #57a773" : "none";
+  });
+}
+
+async function loadInbox() {
+  const box = $("#inboxList");
+  box.innerHTML = '<p class="empty">Loading your list…</p>';
+  try {
+    const r = await fetch("/api/inbox");
+    const idx = await r.json();
+    if (idx.error) throw new Error(idx.error);
+    $("#inboxWhen").textContent = "snapshot: " + new Date(idx.updated).toLocaleString([], { month: "short", day: "numeric", hour: "numeric", minute: "2-digit" });
+    box.innerHTML = "";
+    if (!idx.files.length) { box.innerHTML = '<p class="empty">Your inbox folder is empty. Drop files into “Vesper Cut Inbox” in Drive, then ask Vesper to refresh.</p>'; return; }
+    for (const f of idx.files) {
+      const row = document.createElement("div");
+      row.className = "ifile";
+      row.innerHTML = `<span class="nm"></span><span class="sz">${fmtSize(f.size)}</span>`;
+      row.querySelector(".nm").textContent = (f.kind === "audio" ? "🎵 " : f.kind === "video" ? "🎬 " : "📄 ") + f.name;
+      const add = (lane, label) => {
+        const b = document.createElement("button");
+        b.type = "button"; b.textContent = label;
+        b.addEventListener("click", () => {
+          lanes[lane].push({ kind: "drive", driveId: f.id, name: f.name, size: f.size });
+          render();
+        });
+        return b;
+      };
+      if (f.kind === "video") { row.appendChild(add("videos", "+ Videos")); row.appendChild(add("witness", "+ Witness")); }
+      if (f.kind === "audio") { row.appendChild(add("songs", "+ Songs")); }
+      box.appendChild(row);
+    }
+  } catch (e) {
+    box.innerHTML = "";
+    const p = document.createElement("p");
+    p.className = "empty"; p.textContent = "⚠️ " + e.message;
+    box.appendChild(p);
+  }
+}
+$("#inboxRefresh").addEventListener("click", loadInbox);
+
+document.querySelectorAll("[data-dest]").forEach((b) => {
+  b.addEventListener("click", () => { linkDest = b.getAttribute("data-dest"); render(); });
+});
+$("#driveLinkBtn").addEventListener("click", () => {
+  const v = $("#driveLink").value.trim();
+  const m = v.match(/\/d\/([\w-]{10,})/) || v.match(/[?&]id=([\w-]{10,})/) || v.match(/^([\w-]{20,})$/);
+  if (!m) { alert("That doesn't look like a Drive file link or ID."); return; }
+  lanes[linkDest].push({ kind: "drive", driveId: m[1], name: "Drive file " + m[1].slice(0, 8) + "…", size: 0 });
+  $("#driveLink").value = "";
+  render();
+});
+
+$("#songLinkBtn").addEventListener("click", () => {
+  const v = $("#songLink").value.trim();
+  if (!/^https?:\/\//i.test(v)) { alert("Paste a full YouTube or Rumble link."); return; }
+  lanes.songs.push({ kind: "link", url: v });
+  $("#songLink").value = "";
+  render();
+});
+
+$("#goBtn").addEventListener("click", () => {
+  const code = "VC-" + Date.now().toString(36).toUpperCase().slice(-3) +
+               Math.random().toString(36).slice(2, 5).toUpperCase();
+  const pick = (it) => it.kind === "link" ? { kind: "link", url: it.url }
+                                          : { kind: "drive", driveId: it.driveId, name: it.name };
+  const slip = {
+    version: 1, code, created: new Date().toISOString(),
+    videos: lanes.videos.map((it) => ({ driveId: it.driveId, name: it.name })),
+    witness: lanes.witness.map((it) => ({ driveId: it.driveId, name: it.name })),
+    songs: lanes.songs.map(pick),
+  };
+  const text = JSON.stringify(slip, null, 2);
+  $("#slipCode").textContent = "🧾 Slip " + code;
+  $("#slipText").value = text;
+  const dl = $("#dlSlip");
+  dl.href = URL.createObjectURL(new Blob([text], { type: "application/json" }));
+  dl.setAttribute("download", `vesper-cut-job-${code}.json`);
+  $("#slipBox").style.display = "block";
+  $("#slipBox").scrollIntoView({ behavior: "smooth" });
+});
+
+$("#copyBtn").addEventListener("click", async () => {
+  const t = $("#slipText");
+  t.select();
+  try { await navigator.clipboard.writeText(t.value); $("#copyBtn").textContent = "✅ Copied — paste it to Vesper"; }
+  catch (e) { document.execCommand("copy"); $("#copyBtn").textContent = "✅ Copied — paste it to Vesper"; }
+  setTimeout(() => { $("#copyBtn").textContent = "📋 Copy the slip"; }, 3000);
+});
+
+loadInbox();
+render();
+</script>
+</body>
+</html>

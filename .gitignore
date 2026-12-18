@@ -1,0 +1,11 @@
+# Vesper Cut — files that stay local, out of the repo
+__pycache__/
+*.pyc
+work/
+watcher.lock
+drive_config.json
+*creds*.json
+# Pristine 32 MB ffmpeg-core.wasm the parts in public/vendor/core/ were
+# split from — regenerable from the @ffmpeg/core npm package.
+vendor-src/
+*.muse-github-snapshot-sync.json
