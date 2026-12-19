@@ -15,7 +15,7 @@ compute for other people. What replaced it:
 
 Produced and Directed by Corey Spangler, Coded by Vesper. AGPLv3 (LICENSE).
 
-Source: https://github.com/HiramMcknoxt/vesper-cut — this folder is that
+Source: https://github.com/thestoicopposition/vesper-cut — this folder is that
 repo's content, and the Cloudflare Pages deploys below are built from it.
 One exception: the four binary engine parts
 (`public/vendor/core/ffmpeg-core.wasm.part00–03`) cannot travel through
@@ -260,6 +260,6 @@ debug-signed for sideloading).
   proves out on a real flight day).
 - **GitHub Pages mirror:** the repo ships an Actions workflow
   (`.github/workflows/pages.yml`) that serves the `public/` folder, so
-  the public page can also live at hirammcknoxt.github.io/vesper-cut.
+  the public page can also live at thestoicopposition.github.io/vesper-cut.
   It goes live once the repo's Pages source is set to "GitHub Actions"
   (Settings → Pages) and the four wasm parts (above) have been uploaded.
